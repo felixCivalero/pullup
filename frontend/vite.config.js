@@ -190,6 +190,12 @@ export default defineConfig({
           if (/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom)\//.test(id)) return "vendor";
           return undefined; // other npm deps follow their importing page chunk
         },
+        // Ad blockers drop files named like tracking (track-…js, sentry-…js,
+        // …Stats…js). A page that imports a dropped file never loads, and the
+        // admin went blank in such a browser (Felix, 2026-11-29). Those chunks
+        // get a hash-only name; nothing in the app depends on chunk names.
+        chunkFileNames: (chunk) =>
+          /track|sentry|stat|analytic|pixel|beacon|metric/i.test(chunk.name) ? "assets/m-[hash].js" : "assets/[name]-[hash].js",
       },
     },
   },
